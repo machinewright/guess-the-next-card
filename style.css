@@ -105,3 +105,10 @@ table.data th, table.data td { padding: 3px 10px; text-align: right; border-bott
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 .widget .controls + canvas.strip { margin-top: 14px; }
 .widget canvas.strip[hidden] { display: none; }
+
+/* Windows contrast themes drop backgrounds and shadows: mark the chosen button, keep drawings made of backgrounds. */
+@media (forced-colors: active) {
+  button[aria-current="true"], button[aria-pressed="true"] { outline: 3px solid Highlight; outline-offset: -3px; }
+  
+}
+@media (max-width: 480px) { table.data { display: block; overflow-x: auto; font-size: 12.5px; } table.data th, table.data td { padding: 3px 7px; } }
