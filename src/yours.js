@@ -40,14 +40,16 @@ export function mount(el) {
     }
     out.innerHTML = html;
   }
-  $('[data-sheet]').addEventListener('click', e => { const b = e.target.closest('button.place'); if (b && !b.disabled && entered.length < n) { const had = b === document.activeElement; entered.push(+b.dataset.c); render();
+  // the verdict is below the cards: bring it into view once the deck is complete
+  const show = () => { if (entered.length === n) cloth.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
+  $('[data-sheet]').addEventListener('click', e => { const b = e.target.closest('button.place'); if (b && !b.disabled && entered.length < n) { const had = b === document.activeElement; entered.push(+b.dataset.c); render(); show();
     if (had) (btn.slice(+b.dataset.c).find(x => !x.disabled) || btn.find(x => !x.disabled) || $('[data-a=clear]')).focus({ preventScroll: true }); } });
   el.addEventListener('click', e => {
     const a = e.target.closest('button')?.dataset.a; if (!a || !['undo', 'clear', 'demo'].includes(a)) return;
     if (a === 'undo') entered.pop();
     if (a === 'clear') entered = [];
     if (a === 'demo') { let d = fresh(n); for (let i = 0; i < 3; i++) d = riffle(d); entered = d; }
-    render();
+    render(); if (a === 'demo') show();
   });
   render();
 }

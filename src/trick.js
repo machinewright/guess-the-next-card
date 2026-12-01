@@ -30,7 +30,7 @@ export function mount(el) {
       const g = guess.card, { count } = lanesWithout(deck, g), whole = risingSequences(deck).count;
       const right = g === moved, sure = guess.p > 0.995 ? 'more than 99%' : `${Math.round(100 * guess.p)}%`;
       const lost = guess.p < 0.1, name = cardLong(g);
-      speak(right ? `You moved the ${name}.` : lost ? 'You mixed it too well.' : `Was it the ${name}?`,
+      speak(right ? `You moved the ${name}.` : lost ? 'That one got past me.' : `Was it the ${name}?`,
         `${lost && !right ? `My best guess was the ${name}, and I was only ${sure} sure.` : `I was ${sure} sure.`} ${right ? 'That was it.' : `It was the ${cardLong(moved)}. After ${rifs(k)} I am wrong about ${k === 4 ? 'seven times in eight' : `${100 - RATE[k]} times in 100`}.`}`);
       how.innerHTML = `Each row is a run: cards still in their old order, left to right. Leave out the ${cardName(g)} and the deck is <b>${count}</b> run${count === 1 ? '' : 's'}; with it, <b>${whole}</b>. ` +
         `${cap(rifs(k))} can make at most ${2 ** k}. Added up over every place it could have gone back to, moving this card explains the deck best.`;

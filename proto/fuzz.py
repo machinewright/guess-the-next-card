@@ -43,7 +43,8 @@ with sync_playwright() as P:
                 cloth.scroll_into_view_if_needed(); p,d=deck('#trick .cloth'); bb=cloth.bounding_box()
                 if phase!='done' and d!=order: fail('deck shown',phase)
                 a=R.random()
-                if a<.06 and g.is_visible('#trick [data-a=reset]'): g.click('#trick [data-a=reset]'); order=list(range(52)); k=0; phase='pick'; held=None; log.append('reset')
+                if phase=='riffle' and k<4 and a<.12: g.click('#trick [data-a=riffle]'); g.click('#trick [data-a=reset]'); g.mouse.move(2,2); order=list(range(52)); k=0; phase='pick'; log.append('riffle and reset'); g.wait_for_timeout(400)
+                elif a<.06 and g.is_visible('#trick [data-a=reset]'): g.click('#trick [data-a=reset]'); order=list(range(52)); k=0; phase='pick'; held=None; log.append('reset')
                 elif a<.1: w=R.choice([320,390,700,1280]); g.set_viewport_size(dict(width=w,height=900)); g.wait_for_timeout(500); log.append(('width',w))
                 elif phase=='pick':
                     i=R.randrange(52); q=p[order[i]]; log.append(('take',i))
@@ -66,13 +67,14 @@ with sync_playwright() as P:
                     if R.random()<.5: g.keyboard.press('Enter')
                     else:
                         s=order[min(j,50)]; q=p[s]; pad=26 if w>=620 else 8; cloth.evaluate('e=>e.blur()'); P0=g.locator('#trick .cloth').evaluate(POS); q=P0[s]
+                        j0=j
                         # aim at the left edge of the card after the gap (right part of the last one for the bottom)
-                        x=bb['x']+q[1]+(0 if j<51 else 14); y=bb['y']+q[2]+30; g.mouse.move(x,y); g.wait_for_timeout(60); t2=g.inner_text('#trick .sub'); g.mouse.down(); g.mouse.up()
+                        cw=float(cloth.evaluate("e=>e.style.getPropertyValue('--cw')")[:-2]); per=52 if w>=620 else 26; x=bb['x']+pad+(j//per*0+j%per if j<51 else 51%per)*(bb['width']-2*pad-cw)/(per-1)+1; y=bb['y']+q[2]+30; g.mouse.move(x,y); g.wait_for_timeout(60); t2=g.inner_text('#trick .sub'); g.mouse.down(); g.mouse.up()
                         if 'came from' in t2: j=origin
                         elif 'On top' in t2: j=0
                         elif 'At the bottom' in t2: j=51
                         else: m=re.search(r'the (\S+) and the (\S+)\?',t2); j=order.index(ST.index(m[2]))
-                        if abs(g.locator('#trick .cloth').evaluate(POS)[s][1]-q[1])>999: pass
+                        if abs(j-j0)>(1 if j0==51 else 0): fail('gap under the pointer',j0,t2)
                     log.append(('put',j))
                     if j==origin:
                         if 'came from' not in g.inner_text('#trick .sub'): fail('refusal')
@@ -87,7 +89,7 @@ with sync_playwright() as P:
                         if len(f)!=1 or o[f[0]]<mx*(1-1e-9): fail('not the likeliest',f,o.index(mx))
                         c=f[0]; right=c==moved; pc='more than 99%' if o[c]>.995 else f'{int(100*o[c]+.5)}%'
                         if f'{pc} sure' not in sub: fail('sure',sub,o[c])
-                        want=f'You moved the {NM[c]}.' if right else 'You mixed it too well.' if o[c]<.1 else f'Was it the {NM[c]}?'
+                        want=f'You moved the {NM[c]}.' if right else 'That one got past me.' if o[c]<.1 else f'Was it the {NM[c]}?'
                         if say!=want: fail('say',say,want)
                         if ('That was it' in sub)!=right or (not right and f'It was the {NM[moved]}.' not in sub): fail('verdict',sub)
                         rest=[x for x in range(52) if x!=c]; rr=runs(order,rest); m=re.search(r'deck is (\d+) runs?; with it, (\d+)\..* at most (\d+)\.',how)
@@ -102,7 +104,9 @@ with sync_playwright() as P:
                         if sorted(order)!=list(range(52)): fail('lost a card')
                         if len(runs(order,old))>2: fail('not one riffle',len(runs(order,old)))
                         if ['','One riffle','Two riffles','Three riffles','Four riffles'][k] not in g.inner_text('.say'): fail('count',k)
-                    elif g.is_enabled('#trick [data-a=riffle]'): fail('fifth riffle offered')
+                    else:
+                        if g.is_enabled('#trick [data-a=riffle]'): fail('fifth riffle offered')
+                        g.mouse.click(bb['x']+bb['width']/2,bb['y']+bb['height']*.6); g.mouse.move(2,2)
                 elif a<.5: g.click('#trick [data-a=reset]'); order=list(range(52)); k=0; phase='pick'; log.append('again')
                 ty=(w,g.locator('#trick .tools').bounding_box()['y']+g.evaluate('scrollY'))
                 if toolsY and toolsY[0]==w and abs(toolsY[1]-ty[1])>1 : fail('buttons jumped',phase,toolsY,ty)
@@ -131,6 +135,15 @@ with sync_playwright() as P:
                     L=sum(1/(52-i) for i in range(len(g_deck)))
                     if abs(float(g.inner_text('[data-s=luck]'))-L)>.051: fail('luck',L)
                     if len(g_deck)==52: g.click('#guess [data-a=new]'); g_deck=[]; gy=0
+                t=g.inner_text('#guess .readout'); k1=int(g.locator('#guess input:checked').get_attribute('value'))
+                if not g_deck and g.get_attribute('#guess [data-a=odds]','aria-pressed')=='true':
+                    q=sum((1/2**k1)*((2**k1-d)/2**k1)**51 for d in range(2**k1))
+                    if f'says A♠, with odds {100*q:.1f}%' not in t: fail('first odds',k1,q,t)
+                if R.random()<.12:
+                    g.click('#guess [data-a=auto]'); g.click('#guess [data-a=new]'); g_deck=[]; gy=0
+                    r2=g.evaluate("()=>{for(let i=0;i<52;i++)document.querySelector('#guess .place:enabled').click();return document.querySelector('#guess .readout').textContent}")
+                    if f"You named {g.inner_text('[data-s=you]')} of 52, the guesser {g.inner_text('[data-s=bot]')}." not in r2: fail('full game',r2)
+                    g.click('#guess [data-a=new]')
             elif area=='runs':
                 for _ in range(R.choice([1,3])): g.click('#runs [data-a=riffle]')
                 g.wait_for_timeout(1000); p,d=deck('#runs .cloth'); rr=runs(d,list(range(52))); rows={}; [rows.setdefault(round(q[2],1),[]).append(q) for q in p]
@@ -160,6 +173,6 @@ with sync_playwright() as P:
                     if rat and r>1 and max(rat[k2] for k2 in rat)<=10 and lo>=.01 and hi>=.01 and 'well shuffled' not in t: fail('verdict own')
                     if hi<.01 and 'too many' not in t and max(rat.values())<=10: fail('too many')
             if errs: fail(errs[:2]); errs.clear()
-            if g.evaluate('document.documentElement.scrollWidth>innerWidth'): fail('overflow')
+            if g.evaluate('document.documentElement.scrollWidth>innerWidth'): fail('overflow',w,g.evaluate("[document.documentElement.scrollWidth,innerWidth,[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+.5).slice(0,4).map(e=>e.className+e.id+e.getBoundingClientRect().right)]"))
         g.close()
 print(br,'steps',steps,kinds,'failures',bad)

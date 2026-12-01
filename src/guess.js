@@ -9,7 +9,7 @@ export function mount(el) {
     <fieldset class="chips"><legend>Riffles before the deal</legend>${W.slice(1).map((w, j) => `<label><input type="radio" name="gk" value="${j + 1}"${j === 2 ? ' checked' : ''}><span>${j + 1}</span></label>`).join('')}</fieldset>
     <div class="deal"><div class="stock" aria-hidden="true"><div class="pc"></div></div>
       <div class="talk"><p class="call" aria-live="polite"></p><p class="log"></p></div>
-      <dl class="score"><div><dt>You</dt><dd data-s="you">0</dd></div><div><dt>Guesser</dt><dd data-s="bot">0</dd></div><div><dt>Pure luck</dt><dd data-s="luck">0.0</dd></div></dl></div>
+      <dl class="score"><div><dt>You</dt><dd data-s="you">0</dd></div><div><dt>Guesser</dt><dd data-s="bot">0</dd></div><div><dt>Pure luck so far</dt><dd data-s="luck">0.0</dd></div></dl></div>
     <div data-sheet></div>
     <p class="readout" aria-live="polite"></p>
     <div class="tools"><button type="button" data-a="odds" aria-pressed="false">Show the guesser's odds</button><button type="button" data-a="auto">Turn the rest over</button><button type="button" data-a="new">New deck</button></div>`;

@@ -24,6 +24,7 @@ noscript p { border: 1px solid var(--brass); padding: 10px; }
 .say { font: 560 clamp(2.1rem, 5.4vw, 4.2rem)/1.06 var(--serif); letter-spacing: -.025em; margin: 0 0 .22em; text-wrap: balance; min-height: 1.06em; }
 .sub { font-size: 1.05em; line-height: 1.45; color: var(--cream); max-width: 36em; margin: 0 auto; min-height: 2.9em; text-wrap: balance; }
 .how { font: 400 16px/1.5 var(--sans); color: var(--dim); max-width: 44em; margin: 12px auto 0; min-height: 4.5em; } .how b { color: var(--cream); }
+.table, main .cloth { overflow-x: clip; }
 .cloth { position: relative; height: 400px; user-select: none; -webkit-user-select: none; }
 .table .cloth { flex: 1 1 auto; min-height: 330px; height: auto; cursor: var(--on); touch-action: pan-y; }
 .tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 48px; }
@@ -104,4 +105,5 @@ footer { margin-top: 4.5em; color: var(--dim); font: 400 15px/1.6 var(--sans); b
 }
 @media print { html, body { background: #fff; color: #000; } .table, #guess, #yours, #rates, #runs .tools, #runs .readout { display: none; } main { max-width: none; padding: 0; } a, .byline, .note, footer, .scale .bd, .scale thead th { color: #000 !important; }
   .pc, .lit, .well i { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .rib .lit { background: linear-gradient(90deg, #8d2b45 calc(100% / 52 * var(--v)), #eee 0); } #runs { display: none; } tr, h2 { break-inside: avoid; break-after: avoid; } }
-@media (max-width: 379px) { .tools button { padding: 12px 8px; font-size: 14px; } .tools { gap: 6px; } .sub { min-height: 5.8em; } .how { min-height: 12em; font-size: 15px; } }
+@media (max-width: 379px) { .tools button { padding: 12px 8px; font-size: 14px; } .tools { gap: 6px; } .table .say { min-height: 2.2em; } .sub { min-height: 7.25em; } .how { min-height: 13.5em; font-size: 15px; } }
+

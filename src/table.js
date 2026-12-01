@@ -55,9 +55,9 @@ export class Table {
     clearTimeout(this.timer); const first = opt.from && !this.calm.matches; this.last = { deck, opt };
     if (first) {
       const { deck: old, cut } = opt.from;
-      old.forEach((c, i) => { const p = this.ribbon(i, old.length), left = i < cut; p.y += left ? -18 : 18; p.x += this.rows === 1 ? (left ? -14 : 14) : 0; this.put(c, p, i); });
+      old.forEach((c, i) => { const p = this.ribbon(i, old.length), left = i < cut; p.y += this.rows === 1 ? (left ? -46 : 46) : left ? -20 : 20; p.x += this.rows === 1 ? (left ? -14 : 14) : 0; this.put(c, p, i); });
       this.el.classList.toggle('down', !!opt.down);
-      this.thread(); this.timer = setTimeout(() => this.draw(deck, opt, 9), 300);
+      this.thread(); this.timer = setTimeout(() => this.draw(deck, opt, 14), 420);
     } else this.draw(deck, opt, 0);
   }
   draw(deck, opt, stagger) {
